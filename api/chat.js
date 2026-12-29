@@ -65,27 +65,54 @@ Yetersiz bilgi varsa bunu açıkça söyle; kesin güvenlik garantisi verme.
 `;
 
   try {
-    const upstream = await fetch(`${endpoint}?key=${encodeURIComponent(apiKey)}`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        systemInstruction: { parts: [{ text: SYSTEM_INSTRUCTIONS }] },
-        contents: [
-          ...history,
-          { role: "user", parts: [{ text: prompt }] }
-        ],
-        generationConfig: {
-          temperature: 0.35,
-          responseMimeType: "application/json"
-        }
-      })
+    const requestBody = JSON.stringify({
+      systemInstruction: { parts: [{ text: SYSTEM_INSTRUCTIONS }] },
+      contents: [
+        ...history,
+        { role: "user", parts: [{ text: prompt }] }
+      ],
+      generationConfig: {
+        temperature: 0.35,
+        responseMimeType: "application/json"
+      }
     });
 
-    const payload = await upstream.json().catch(() => ({}));
+    let upstream;
+    let payload = {};
+    const retryableStatuses = new Set([429, 500, 502, 503, 504]);
+
+    // Gemini geçici yoğunluk/servis hatalarında en fazla 3 deneme yap.
+    for (let attempt = 0; attempt < 3; attempt++) {
+      upstream = await fetch(`${endpoint}?key=${encodeURIComponent(apiKey)}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: requestBody
+      });
+
+      payload = await upstream.json().catch(() => ({}));
+      if (upstream.ok || !retryableStatuses.has(upstream.status) || attempt === 2) break;
+
+      const retryAfter = Number(upstream.headers.get("retry-after"));
+      const delayMs = Number.isFinite(retryAfter) && retryAfter > 0
+        ? Math.min(retryAfter * 1000, 8000)
+        : 1000 * (attempt + 1);
+      await new Promise(resolve => setTimeout(resolve, delayMs));
+    }
+
     if (!upstream.ok) {
       const detail = payload?.error?.message || "Gemini API isteği başarısız oldu.";
       console.error("Gemini API error:", upstream.status, detail);
-      return json(res, 502, { error: "Gemini API isteği başarısız oldu. API anahtarını, model erişimini ve kota durumunu kontrol edin." });
+
+      let userMessage = "Gemini servisine şu anda ulaşılamıyor. Lütfen biraz sonra tekrar deneyin.";
+      if (upstream.status === 429) {
+        userMessage = "Gemini kullanım kotası veya istek sınırı aşıldı. Bir süre bekleyip tekrar deneyin.";
+      } else if (upstream.status === 401 || upstream.status === 403) {
+        userMessage = "Gemini API anahtarı veya model erişim izniyle ilgili bir sorun var. Vercel ortam değişkenlerini kontrol edin.";
+      } else if (upstream.status === 400) {
+        userMessage = "Gemini isteği geçersiz. Model adı ve istek ayarları kontrol edilmeli.";
+      }
+
+      return json(res, 502, { error: userMessage });
     }
 
     const raw = payload?.candidates?.[0]?.content?.parts
