@@ -84,7 +84,17 @@ module.exports = async function handler(req, res) {
     });
   }
 
+  const thinkingLevel = ["fast", "balanced", "deep"].includes(req.body?.thinkingLevel) ? req.body.thinkingLevel : "fast";
+  const modeInstruction = {
+    fast: "Kısa, doğrudan ve hızlı okunabilir yanıt ver.",
+    balanced: "Dengeli uzunlukta, açıklayıcı ve uygulanabilir yanıt ver.",
+    deep: "Konuyu kapsamlı incele; gerekçeleri, olası senaryoları, uyarıları ve adım adım güvenli önerileri açıkla."
+  }[thinkingLevel];
+
   const prompt = `
+Yanıt ayrıntısı modu: ${thinkingLevel}
+Mod talimatı: ${modeInstruction}
+
 Kullanıcı mesajı:
 ${message}
 
