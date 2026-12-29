@@ -95,6 +95,16 @@ module.exports = async function handler(req, res) {
 Yanıt ayrıntısı modu: ${thinkingLevel}
 Mod talimatı: ${modeInstruction}
 
+SUNUM VE BİÇİMLENDİRME KURALLARI:
+- Yanıtı tek ve uzun bir paragraf halinde yazma.
+- İlk satırda konuyu özetleyen kısa bir başlık kullan (## Başlık).
+- Konuyu mantıklı alt başlıklara ayır (### Alt başlık).
+- Açıklamaları kısa paragraflar ve madde imleriyle (-) sun.
+- Birden fazla tehdit, yöntem veya öneri varsa her birini ayrı madde yap; önemli terimleri **kalın** yaz.
+- Uygunsa en sonda **Özet** veya **Ne yapmalısın?** başlığı altında uygulanabilir adımlar ver.
+- Kullanıcı kısa cevap istiyorsa gereksiz başlık üretme; yine de okunabilir biçimi koru.
+- Geçerli Markdown kullan; JSON içindeki reply alanında satır sonlarını \\n olarak kodla.
+
 Kullanıcı mesajı:
 ${message}
 
