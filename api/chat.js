@@ -69,12 +69,14 @@ module.exports = async function handler(req, res) {
       }))
     : [];
 
-  // En güçlü model önce; geçici hata veya model/anahtar erişim sorunu olursa sıradakine geç.
-  // API anahtarları Vercel Environment Variables içinde tutulur; hiçbir zaman istemciye gönderilmez.
+  // Gemini Developer API (AI Studio API keys) ile kullanılabilen modelleri tercih et.
+  // Önce en güçlü ve kararlı genel model; ardından iki ayrı model yedeği.
+  // Gemini 4 Argon/Neon önceki denemelerde bu API anahtarlarıyla sırasıyla 404/429 verdi.
+  // API anahtarları yalnızca sunucuda kalır ve istemciye hiçbir zaman gönderilmez.
   const modelRoutes = [
-    { model: "gemini-4-argon", apiKey: process.env.GEMINI_API_KEY, label: "primary" },
-    { model: "gemini-4-neon", apiKey: process.env.GEMINI_API_KEY_2, label: "secondary" },
-    { model: "gemini-3.8-flash", apiKey: process.env.GEMINI_API_KEY_3, label: "tertiary" }
+    { model: "gemini-3.8-flash", apiKey: process.env.GEMINI_API_KEY, label: "primary" },
+    { model: "gemini-3.7-flash", apiKey: process.env.GEMINI_API_KEY_2, label: "secondary" },
+    { model: "gemini-3.5-flash", apiKey: process.env.GEMINI_API_KEY_3, label: "tertiary" }
   ].filter(route => typeof route.apiKey === "string" && route.apiKey.trim());
 
   if (modelRoutes.length === 0) {
@@ -152,7 +154,9 @@ Yetersiz bilgi varsa bunu açıkça söyle; kesin güvenlik garantisi verme.
 
       lastStatus = upstream.status;
       lastError = payload?.error?.message || "Gemini API request failed";
-      console.error("Gemini model error:", route.model, upstream.status);
+      // Tanılama için API hata metninin yalnızca kısa bölümünü kaydet; anahtar veya istek içeriği yazılmaz.
+      console.error("Gemini model error:", route.model, upstream.status,
+        String(payload?.error?.message || "no error detail").slice(0, 240));
 
       const retryable = [408, 429, 500, 502, 503, 504].includes(upstream.status);
       const shouldTryNextModel = [400, 401, 403, 404].includes(upstream.status);
@@ -160,8 +164,8 @@ Yetersiz bilgi varsa bunu açıkça söyle; kesin güvenlik garantisi verme.
       if (retryable && attempt === 0) {
         const retryAfter = Number(upstream.headers.get("retry-after"));
         const delayMs = Number.isFinite(retryAfter) && retryAfter > 0
-          ? Math.min(retryAfter * 1000, 2500)
-          : 700;
+          ? Math.min(retryAfter * 1000, 4000)
+          : (attempt === 0 ? 1200 : 2000);
         await new Promise(resolve => setTimeout(resolve, delayMs));
         continue;
       }
