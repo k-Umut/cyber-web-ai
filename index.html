@@ -882,7 +882,7 @@
       .bubble { max-width: 92%; }
       .btn-label-sm { display: none; }
     }
-  </style>
+  #workspace-page.workspace-active{display:flex;flex-direction:column;height:100vh;min-height:100vh;overflow:hidden}#cyber-ai-chat-frame{flex:1;min-height:0}</style>
 </head>
 <body>
 
@@ -1081,108 +1081,8 @@
   <!-- ========================================================= -->
   <!-- PAGE 2: AI AGENT WORKSPACE                              -->
   <!-- ========================================================= -->
-  <div id="workspace-page" class="page-view">
-    <header class="ws-header">
-      <div class="container ws-header-inner">
-        <div>
-          <div class="ws-brand-row">
-            <span class="ws-tag">CYBER AI</span>
-            <span class="ws-status">
-              <span class="dot-live" style="width:6px;height:6px;"></span>
-              AI Asistanı Aktif
-            </span>
-          </div>
-          <div class="ws-title">AI Siber Güvenlik Asistanı</div>
-        </div>
-
-        <div class="nav-actions">
-          <button type="button" class="btn btn-secondary" onclick="resetChat()">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-              <path d="M12 5v14M5 12h14"/>
-            </svg>
-            <span class="btn-label-sm">Yeni Sohbet</span>
-          </button>
-          <button type="button" class="btn btn-secondary" onclick="navigateTo('landing')">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-              <path d="M19 12H5M12 19l-7-7 7-7"/>
-            </svg>
-            <span class="btn-label-sm">Ana Sayfaya Dön</span>
-          </button>
-        </div>
-      </div>
-    </header>
-
-    <main id="ws-scroll" class="ws-main">
-      <div class="ws-wrap">
-        <div id="welcome-view">
-          <div class="welcome-hero">
-            <h2>Merhaba! Siber güvenlik yolculuğuna hoş geldin.</h2>
-            <p>Şüpheli mesajları analiz edebilir, dijital güvenliğini geliştirebilir ve siber tehditler hakkında bilgi alabilirsin.</p>
-          </div>
-
-          <div class="prompts-grid">
-            <button type="button" class="prompt-btn glass" onclick="runPrompt('Şüpheli bir mesajı analiz et: \"Hesabınız 24 saat içinde kapatılacaktır, doğrulama için http://banka-guvenlik-kontrol.xyz adresine girin.\"')">
-              <span class="avatar" style="color:#fbbf24;border-color:rgba(251,191,36,0.4);background:rgba(251,191,36,0.12);">!</span>
-              <div>
-                <strong>Şüpheli bir mesajı analiz et</strong>
-                <span>Oltalama, aciliyet ve sahte yönlendirme belirtilerini tara</span>
-              </div>
-            </button>
-
-            <button type="button" class="prompt-btn glass" onclick="runPrompt('Bir bağlantının güvenlik riskini değerlendir: http://kargo-teslimat-odeme.click/takip')">
-              <span class="avatar" style="color:#38bdf8;border-color:rgba(56,189,248,0.4);background:rgba(56,189,248,0.12);">URL</span>
-              <div>
-                <strong>Bir bağlantının güvenlik riskini değerlendir</strong>
-                <span>Alan adı yapısı, protokol ve risk seviyesini incele</span>
-              </div>
-            </button>
-
-            <button type="button" class="prompt-btn glass" onclick="runPrompt('Şifre güvenliği hakkında bilgi al: güçlü parola ve 2FA önerileri')">
-              <span class="avatar" style="color:#60a5fa;border-color:rgba(96,165,250,0.4);background:rgba(96,165,250,0.12);">2FA</span>
-              <div>
-                <strong>Şifre güvenliği hakkında bilgi al</strong>
-                <span>Parola uzunluğu, yöneticiler ve iki faktörlü koruma</span>
-              </div>
-            </button>
-
-            <button type="button" class="prompt-btn glass" onclick="runPrompt('Bana bir siber saldırı senaryosu anlat')">
-              <span class="avatar">AI</span>
-              <div>
-                <strong>Bana bir siber saldırı senaryosu anlat</strong>
-                <span>Gerçekçi bir olay üzerinden savunma adımlarını öğren</span>
-              </div>
-            </button>
-          </div>
-        </div>
-
-        <div id="chat-list" class="chat-list"></div>
-
-        <div id="typing-row" class="typing-row">
-          <div class="avatar">AI</div>
-          <div class="dots"><i></i><i></i><i></i></div>
-        </div>
-      </div>
-    </main>
-
-    <footer class="ws-footer">
-      <div class="ws-wrap">
-        <div class="privacy-note">
-          Gerçek şifrelerinizi, API anahtarlarınızı veya hassas kişisel bilgilerinizi paylaşmayın.
-        </div>
-        <form id="chat-form" class="chat-form" onsubmit="handleChatSubmit(event)">
-          <input id="chat-input" class="chat-input" type="text" placeholder="Şüpheli bir mesaj, bağlantı veya güvenlik sorusu yazın..." autocomplete="off" />
-          <button type="submit" class="btn btn-primary" style="padding:0 22px;">Gönder</button>
-        </form>
-      </div>
-    </footer>
-  </div>
-
-  <!-- Threat Modal -->
-  <div id="threat-modal" class="modal-backdrop" onclick="handleBackdropClick(event)">
-    <div class="modal-card">
-      <button type="button" class="modal-close" onclick="closeThreatModal()" aria-label="Kapat">✕</button>
-      <div id="modal-body"></div>
-    </div>
+  <div id="workspace-page" class="page-view" aria-label="CYBER AI Sohbet Alanı">
+    <iframe id="cyber-ai-chat-frame" src="/chat.html" title="CYBER AI sohbet arayüzü" loading="eager" style="display:block;width:100%;height:100%;min-height:100vh;border:0;background:#0A0E17;" allow="clipboard-write"></iframe>
   </div>
 
   <script>
@@ -1224,6 +1124,8 @@
         ]
       }
     };
+
+    window.addEventListener("message", function(event) { if(event.origin===window.location.origin && event.data && event.data.type==="cyber-ai-home") navigateTo("landing"); });
 
     function navigateTo(target) {
       const landing = document.getElementById("landing-page");
