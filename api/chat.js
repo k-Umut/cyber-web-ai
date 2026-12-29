@@ -69,14 +69,13 @@ module.exports = async function handler(req, res) {
       }))
     : [];
 
-  // Gemini Developer API (AI Studio API keys) ile kullanılabilen modelleri tercih et.
-  // Önce en güçlü ve kararlı genel model; ardından iki ayrı model yedeği.
-  // Gemini 4 Argon/Neon önceki denemelerde bu API anahtarlarıyla sırasıyla 404/429 verdi.
+  // Maliyet odaklı en düşük maliyetli Flash-Lite modeli kullan.
+  // Aynı model, varsa farklı sunucu tarafı API anahtarlarıyla sırayla denenir.
   // API anahtarları yalnızca sunucuda kalır ve istemciye hiçbir zaman gönderilmez.
   const modelRoutes = [
-    { model: "gemini-3.8-flash", apiKey: process.env.GEMINI_API_KEY, label: "primary" },
-    { model: "gemini-3.7-flash", apiKey: process.env.GEMINI_API_KEY_2, label: "secondary" },
-    { model: "gemini-3.5-flash", apiKey: process.env.GEMINI_API_KEY_3, label: "tertiary" }
+    { model: "gemini-3.1-flash-lite", apiKey: process.env.GEMINI_API_KEY, label: "primary" },
+    { model: "gemini-3.1-flash-lite", apiKey: process.env.GEMINI_API_KEY_2, label: "secondary" },
+    { model: "gemini-3.1-flash-lite", apiKey: process.env.GEMINI_API_KEY_3, label: "tertiary" }
   ].filter(route => typeof route.apiKey === "string" && route.apiKey.trim());
 
   if (modelRoutes.length === 0) {
